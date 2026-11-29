@@ -1,0 +1,2819 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WasteWise AI — Predict Smart. Prepare Right. Waste Less.</title>
+    <meta
+      name="description"
+      content="Every kitchen cooks from guesswork. WasteWise learns from what was actually eaten and tells you what to cook tomorrow, by voice, in your language."
+    />
+    <meta property="og:title" content="WasteWise AI — Predict Smart. Prepare Right. Waste Less." />
+    <meta
+      property="og:description"
+      content="Every kitchen cooks from guesswork. WasteWise learns from what was actually eaten and tells you what to cook tomorrow, by voice, in your language."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Self-contained inline SVG favicon (no external image file required) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314452B'/%3E%3Cpath d='M32 14C34.8 25.2 38.8 29.2 50 32C38.8 34.8 34.8 38.8 32 50C29.2 38.8 25.2 34.8 14 32C25.2 29.2 29.2 25.2 32 14Z' fill='%23FFFFFF'/%3E%3Ccircle cx='49' cy='15' r='7' fill='%23E04E10'/%3E%3C/svg%3E"
+    />
+
+    <!-- Google Fonts: Poppins for high-legibility UI + JetBrains Mono for aligned numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Chart.js CDN for interactive Forecast and Before/After Impact bar charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <style>
+      /* =====================================================================
+         1. THEME VARIABLES (Edit colors, radii & typography easily here)
+         ===================================================================== */
+      :root {
+        --green-deep: #14452b;
+        --green-mid: #1e6b43;
+        --green-soft: #e6f3eb;
+        --cream-bg: #faf7f0;
+        --cream-card: #ffffff;
+        --cream-tint: #f2ece0;
+        --orange-mic: #e04e10;
+        --orange-hover: #bf3f09;
+        --orange-soft: #fff0e8;
+        --ink-primary: #11271a;
+        --ink-muted: #455f50;
+        --border-line: rgba(20, 69, 43, 0.14);
+        --shadow-sm: 0 8px 22px -12px rgba(17, 39, 26, 0.14);
+        --shadow-md: 0 18px 40px -16px rgba(17, 39, 26, 0.22);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+        --font-sans: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      /* =====================================================================
+         2. BASE & ACCESSIBILITY RESET
+         ===================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background-color: var(--cream-bg);
+        color: var(--ink-primary);
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+        padding-bottom: 110px; /* Room for floating bottom-right mic button */
+      }
+
+      img,
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--orange-mic);
+        outline-offset: 2px;
+      }
+
+      /* =====================================================================
+         3. BIG PULSING MIC BUTTONS (72px+ top-left beside logo + bottom-right)
+         ===================================================================== */
+      @keyframes micPulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(224, 78, 16, 0.55), 0 12px 26px -8px rgba(224, 78, 16, 0.55);
+        }
+        70% {
+          box-shadow: 0 0 0 18px rgba(224, 78, 16, 0), 0 12px 26px -8px rgba(224, 78, 16, 0.55);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(224, 78, 16, 0), 0 12px 26px -8px rgba(224, 78, 16, 0.55);
+        }
+      }
+
+      .big-mic-btn {
+        width: 74px;
+        height: 74px;
+        min-width: 74px;
+        min-height: 74px;
+        border-radius: 50%;
+        border: 3px solid #ffffff;
+        background: var(--orange-mic);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        animation: micPulse 2.2s infinite;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+        flex-shrink: 0;
+      }
+
+      .big-mic-btn:hover {
+        background: var(--orange-hover);
+        transform: scale(1.05);
+      }
+
+      .big-mic-btn:active {
+        transform: scale(0.95);
+      }
+
+      .big-mic-btn.listening {
+        background: #b91c1c;
+        animation: micPulse 1s infinite;
+      }
+
+      /* Fixed bottom-right floating mic button on every screen */
+      .floating-mic-btn {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 90;
+        width: 78px;
+        height: 78px;
+        min-width: 78px;
+        min-height: 78px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .big-mic-btn {
+          animation: none;
+        }
+      }
+
+      /* =====================================================================
+         4. STICKY NAVBAR (Logo + Big Mic beside it + Links + Language trigger)
+         ===================================================================== */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: rgba(250, 247, 240, 0.95);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-line);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 90px;
+        padding: 8px 0;
+      }
+
+      .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 1.2rem;
+        letter-spacing: -0.02em;
+        color: var(--green-deep);
+        white-space: nowrap;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--green-deep);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .brand span.ai {
+        color: var(--orange-mic);
+      }
+
+      .nav-links {
+        display: none;
+        align-items: center;
+        gap: 24px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .nav-links a {
+        white-space: nowrap;
+        padding: 6px 2px;
+      }
+
+      .nav-links a:hover {
+        color: var(--green-deep);
+        text-decoration: underline;
+        text-underline-offset: 6px;
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .lang-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 46px;
+        padding: 8px 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border-line);
+        background: var(--cream-card);
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: var(--green-deep);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .lang-pill-btn:hover {
+        background: var(--green-soft);
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border-line);
+        background: var(--cream-card);
+        cursor: pointer;
+      }
+
+      .mobile-drawer {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 20px 18px;
+        border-top: 1px solid var(--border-line);
+        background: var(--cream-bg);
+      }
+
+      .mobile-drawer.open {
+        display: flex;
+      }
+
+      .mobile-drawer a {
+        padding: 10px 6px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--green-deep);
+      }
+
+      @media (min-width: 920px) {
+        .nav-links {
+          display: flex;
+        }
+        .mobile-menu-btn,
+        .mobile-drawer {
+          display: none !important;
+        }
+      }
+
+      /* =====================================================================
+         5. FIRST-LOAD BIG LANGUAGE PICKER MODAL
+         ===================================================================== */
+      .lang-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        background: rgba(17, 39, 26, 0.72);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .lang-modal-backdrop.hidden {
+        display: none;
+      }
+
+      .lang-modal {
+        width: 100%;
+        max-width: 560px;
+        background: var(--cream-bg);
+        border: 2px solid var(--green-deep);
+        border-radius: 26px;
+        padding: 28px 24px;
+        box-shadow: var(--shadow-md);
+        text-align: center;
+      }
+
+      .lang-modal-icon {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: var(--orange-mic);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+      }
+
+      .lang-modal h2 {
+        margin: 0 0 6px;
+        font-size: 1.45rem;
+        color: var(--green-deep);
+      }
+
+      .lang-modal p {
+        margin: 0 0 20px;
+        color: var(--ink-muted);
+        font-size: 0.98rem;
+      }
+
+      .lang-big-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      @media (max-width: 440px) {
+        .lang-big-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .lang-big-btn {
+        min-height: 76px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        border: 2px solid var(--border-line);
+        background: var(--cream-card);
+        color: var(--green-deep);
+        font-size: 1.35rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .lang-big-btn small {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .lang-big-btn:hover,
+      .lang-big-btn.active {
+        border-color: var(--orange-mic);
+        background: var(--orange-soft);
+        transform: translateY(-2px);
+      }
+
+      /* =====================================================================
+         6. LIVE VOICE ASSISTANT DOCK / PANEL (Visible on every screen when active)
+         ===================================================================== */
+      .voice-dock {
+        position: fixed;
+        left: 16px;
+        right: 112px;
+        bottom: 18px;
+        z-index: 85;
+        max-width: 680px;
+        background: var(--green-deep);
+        color: #ffffff;
+        border-radius: 22px;
+        padding: 18px 20px;
+        box-shadow: 0 22px 48px -12px rgba(17, 39, 26, 0.55);
+        border: 2px solid rgba(255, 255, 255, 0.18);
+        display: none;
+      }
+
+      .voice-dock.open {
+        display: block;
+      }
+
+      @media (max-width: 640px) {
+        .voice-dock {
+          right: 16px;
+          bottom: 108px;
+        }
+      }
+
+      .voice-dock-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .voice-state-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      /* Moving sound waves animation while listening or speaking */
+      .sound-waves {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 24px;
+      }
+
+      .sound-waves span {
+        display: block;
+        width: 4px;
+        height: 8px;
+        border-radius: 99px;
+        background: #ffb38e;
+      }
+
+      .sound-waves.active span {
+        animation: waveBounce 0.75s ease-in-out infinite;
+      }
+
+      .sound-waves.active span:nth-child(2) { animation-delay: 0.12s; }
+      .sound-waves.active span:nth-child(3) { animation-delay: 0.24s; }
+      .sound-waves.active span:nth-child(4) { animation-delay: 0.36s; }
+      .sound-waves.active span:nth-child(5) { animation-delay: 0.18s; }
+
+      @keyframes waveBounce {
+        0%, 100% { height: 7px; background: #ffb38e; }
+        50% { height: 24px; background: #ffffff; }
+      }
+
+      .voice-close-btn {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .voice-transcript-box {
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+
+      .voice-heard {
+        font-size: 0.92rem;
+        color: #ffd7c2;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .voice-reply {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #ffffff;
+      }
+
+      .voice-quick-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .voice-chip-btn {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .voice-chip-btn:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .voice-fallback-form {
+        display: flex;
+        gap: 8px;
+      }
+
+      .voice-fallback-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 48px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-size: 0.98rem;
+      }
+
+      .voice-fallback-input::placeholder {
+        color: rgba(255, 255, 255, 0.75);
+      }
+
+      /* =====================================================================
+         7. BUTTONS, CARDS & SHARED SECTION STYLES
+         ===================================================================== */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 52px;
+        padding: 12px 22px;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 1rem;
+        border: 2px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--orange-mic);
+        color: #ffffff;
+        box-shadow: 0 12px 26px -10px rgba(224, 78, 16, 0.55);
+      }
+
+      .btn-primary:hover {
+        background: var(--orange-hover);
+      }
+
+      .btn-green {
+        background: var(--green-deep);
+        color: #ffffff;
+      }
+
+      .btn-green:hover {
+        background: var(--green-mid);
+      }
+
+      .btn-ghost {
+        background: var(--cream-card);
+        color: var(--green-deep);
+        border-color: var(--border-line);
+      }
+
+      .btn-ghost:hover {
+        background: var(--green-soft);
+      }
+
+      .btn-sm {
+        min-height: 42px;
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        border-radius: 12px;
+      }
+
+      section {
+        padding: 64px 0;
+      }
+
+      .section-head {
+        max-width: 700px;
+        margin-bottom: 34px;
+      }
+
+      .section-kicker {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--orange-mic);
+        margin: 0 0 6px;
+      }
+
+      .section-title {
+        font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        color: var(--green-deep);
+        margin: 0 0 10px;
+        text-wrap: balance;
+      }
+
+      .section-sub {
+        margin: 0;
+        color: var(--ink-muted);
+        font-size: 1.05rem;
+      }
+
+      .card {
+        background: var(--cream-card);
+        border: 1.5px solid var(--border-line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        padding: 24px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 1.18rem;
+        font-weight: 700;
+        color: var(--green-deep);
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 0.96rem;
+        color: var(--ink-muted);
+      }
+
+      /* Large visual icon badge used across every section for non-readers */
+      .big-icon-badge {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        background: var(--green-soft);
+        color: var(--green-deep);
+        display: grid;
+        place-items: center;
+        margin-bottom: 14px;
+      }
+
+      .big-icon-badge.orange {
+        background: var(--orange-soft);
+        color: var(--orange-mic);
+      }
+
+      /* Scroll reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+      }
+
+      /* =====================================================================
+         8. HERO SECTION & FOOD ICON STRIP
+         ===================================================================== */
+      .hero {
+        padding: 44px 0 60px;
+        background: radial-gradient(85% 75% at 88% 12%, #e4f3e9 0%, var(--cream-bg) 68%);
+        border-bottom: 1px solid var(--border-line);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 34px;
+        align-items: center;
+      }
+
+      @media (min-width: 960px) {
+        .hero-grid {
+          grid-template-columns: 1.08fr 0.92fr;
+          gap: 44px;
+        }
+      }
+
+      .hero-tagline {
+        font-size: clamp(2.15rem, 4.4vw, 3.5rem);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        color: var(--green-deep);
+        margin: 0 0 16px;
+        text-wrap: balance;
+      }
+
+      .hero-tagline .accent {
+        color: var(--orange-mic);
+      }
+
+      .hero-pitch {
+        font-size: 1.1rem;
+        color: var(--ink-muted);
+        max-width: 560px;
+        margin: 0 0 24px;
+      }
+
+      .hero-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      /* Visual food picture strip so illiterate cooks recognize dishes immediately */
+      .food-picture-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .food-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 14px;
+        background: var(--cream-card);
+        border: 1.5px solid var(--border-line);
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: var(--green-deep);
+        cursor: pointer;
+      }
+
+      .food-chip:hover {
+        background: var(--green-soft);
+      }
+
+      .hero-illustration {
+        background: var(--cream-card);
+        border: 1.5px solid var(--border-line);
+        border-radius: 24px;
+        padding: 18px;
+        box-shadow: var(--shadow-md);
+      }
+
+      @keyframes steamFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+
+      .steam-line {
+        animation: steamFloat 3.2s ease-in-out infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .steam-line { animation: none; }
+      }
+
+      /* =====================================================================
+         9. PROBLEM, FEATURES, DEMO, IMPACT, STEPS, AUDIENCE & FOOTER
+         ===================================================================== */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      @media (min-width: 680px) {
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      @media (min-width: 1024px) {
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      }
+
+      .stat-big {
+        font-size: 2.15rem;
+        font-weight: 800;
+        color: var(--orange-mic);
+        line-height: 1.1;
+        margin-bottom: 6px;
+      }
+
+      /* Live Demo */
+      .demo-section {
+        background: var(--cream-tint);
+        border-top: 1px solid var(--border-line);
+        border-bottom: 1px solid var(--border-line);
+      }
+
+      .demo-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      @media (min-width: 1040px) {
+        .demo-layout {
+          grid-template-columns: 1.25fr 0.75fr;
+          align-items: start;
+        }
+      }
+
+      .demo-panel {
+        background: var(--cream-card);
+        border: 1.5px solid var(--border-line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        padding: 22px;
+      }
+
+      .panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border-line);
+        margin-bottom: 14px;
+      }
+
+      .panel-header h3 {
+        margin: 0;
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--green-deep);
+      }
+
+      .panel-header p {
+        margin: 2px 0 0;
+        font-size: 0.88rem;
+        color: var(--ink-muted);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table.demo-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.94rem;
+      }
+
+      .demo-table th {
+        text-align: left;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        padding: 10px 8px;
+        border-bottom: 1.5px solid var(--border-line);
+        white-space: nowrap;
+      }
+
+      .demo-table td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border-line);
+        vertical-align: middle;
+      }
+
+      .demo-table td.num,
+      .demo-table th.num {
+        text-align: right;
+      }
+
+      .dish-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: var(--green-deep);
+      }
+
+      .qty-input {
+        width: 82px;
+        min-height: 42px;
+        padding: 6px 8px;
+        border: 1.5px solid var(--border-line);
+        border-radius: 10px;
+        background: var(--cream-bg);
+        text-align: right;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 0.98rem;
+      }
+
+      .qty-input:focus {
+        border-color: var(--green-deep);
+        background: #ffffff;
+        outline: none;
+      }
+
+      .rec-value {
+        font-family: var(--font-mono);
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--orange-mic);
+        white-space: nowrap;
+      }
+
+      .chart-box {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-line);
+        position: relative;
+        height: 280px;
+      }
+
+      .waste-kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .waste-kpi {
+        background: var(--green-soft);
+        border-radius: var(--radius-md);
+        padding: 14px;
+      }
+
+      .waste-kpi.orange {
+        background: var(--orange-soft);
+      }
+
+      .waste-kpi-label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .waste-kpi-value {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--green-deep);
+        margin-top: 2px;
+      }
+
+      .waste-kpi.orange .waste-kpi-value {
+        color: var(--orange-mic);
+      }
+
+      .explain-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .explain-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-radius: var(--radius-md);
+        background: var(--cream-bg);
+        border: 1px solid var(--border-line);
+        font-size: 0.92rem;
+      }
+
+      /* Impact */
+      .impact-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      @media (min-width: 960px) {
+        .impact-grid {
+          grid-template-columns: 0.9fr 1.1fr;
+        }
+      }
+
+      .impact-counters {
+        display: grid;
+        gap: 16px;
+      }
+
+      .impact-num {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--green-deep);
+        line-height: 1.1;
+      }
+
+      .impact-num.orange {
+        color: var(--orange-mic);
+      }
+
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--orange-mic);
+        margin-bottom: 6px;
+      }
+
+      .audience-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+        gap: 16px;
+      }
+
+      /* Footer */
+      .footer {
+        background: var(--green-deep);
+        color: #ffffff;
+        padding: 60px 0 36px;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      @media (min-width: 900px) {
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+          align-items: start;
+        }
+      }
+
+      .contact-form {
+        background: #ffffff;
+        color: var(--ink-primary);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .form-field label {
+        display: block;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--green-deep);
+        margin-bottom: 5px;
+      }
+
+      .form-field input,
+      .form-field textarea {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 12px;
+        border: 1.5px solid var(--border-line);
+        border-radius: 10px;
+        background: var(--cream-bg);
+        font-size: 0.96rem;
+      }
+
+      .form-success {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--green-soft);
+        color: var(--green-deep);
+        font-weight: 700;
+        display: none;
+      }
+
+      .footer-bottom {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.85);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ===================================================================
+         FIRST-LOAD LANGUAGE PICKER (Big script buttons + speaks aloud)
+         =================================================================== -->
+    <div class="lang-modal-backdrop" id="langModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
+      <div class="lang-modal">
+        <div class="lang-modal-icon" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+          </svg>
+        </div>
+        <h2 id="langModalTitle">Choose Your Language</h2>
+        <p>Tap a button — the assistant will speak to you.</p>
+
+        <div class="lang-big-grid">
+          <button type="button" class="lang-big-btn" data-lang="en-IN">
+            <span>English</span>
+            <small>Tap for English</small>
+          </button>
+          <button type="button" class="lang-big-btn" data-lang="hi-IN">
+            <span>हिन्दी</span>
+            <small>Hindi</small>
+          </button>
+          <button type="button" class="lang-big-btn" data-lang="ta-IN">
+            <span>தமிழ்</span>
+            <small>Tamil</small>
+          </button>
+          <button type="button" class="lang-big-btn" data-lang="te-IN">
+            <span>తెలుగు</span>
+            <small>Telugu</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         STICKY NAVBAR (Logo + BIG 74px Orange Mic beside it + Links)
+         =================================================================== -->
+    <header class="navbar">
+      <div class="container nav-inner">
+        <div class="nav-left">
+          <a href="#hero" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 3C13.2 8.2 15.8 10.8 21 12C15.8 13.2 13.2 15.8 12 21C10.8 15.8 8.2 13.2 3 12C8.2 10.8 10.8 8.2 12 3Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </span>
+            <span>WasteWise <span class="ai">AI</span></span>
+          </a>
+
+          <!-- BIG TOP-LEFT MIC BUTTON NEXT TO LOGO (Icon only, 74px) -->
+          <button
+            type="button"
+            class="big-mic-btn"
+            id="headerMicBtn"
+            aria-label="Touch the mic and speak"
+            title="Touch the mic and speak"
+          >
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#demo">Demo</a>
+          <a href="#impact">Impact</a>
+          <a href="#how-it-works">How it works</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="lang-pill-btn" id="openLangModalBtn" aria-label="Switch language">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+            </svg>
+            <span id="currentLangLabel">English</span>
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuBtn"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer" id="mobileDrawer">
+        <a href="#features">Features</a>
+        <a href="#demo">Demo</a>
+        <a href="#impact">Impact</a>
+        <a href="#how-it-works">How it works</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- =================================================================
+           1. HERO SECTION
+           ================================================================= -->
+      <section class="hero" id="hero" data-section-name="Home">
+        <div class="container hero-grid">
+          <div>
+            <h1 class="hero-tagline">
+              Predict Smart. Prepare Right. <span class="accent">Waste Less.</span>
+            </h1>
+            <p class="hero-pitch">
+              Every kitchen cooks from guesswork. WasteWise learns from what was actually eaten and
+              tells you what to cook tomorrow, by voice, in your language.
+            </p>
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary" id="heroSpeakBtn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+                </svg>
+                <span>Touch the mic and speak</span>
+              </button>
+              <a href="#demo" class="btn btn-ghost">Try the Demo</a>
+            </div>
+
+            <!-- Visual Food Pictures for non-readers (tap any dish to hear tomorrow's qty) -->
+            <div class="food-picture-strip" id="heroFoodStrip" aria-label="Tap any food picture to hear how much to cook tomorrow"></div>
+          </div>
+
+          <!-- Simple Kitchen SVG Illustration -->
+          <div class="hero-illustration reveal" aria-label="Kitchen pot and smart voice assistant illustration">
+            <svg viewBox="0 0 460 320" width="100%" role="img" aria-label="Cooking pot with steam, forecast bars, and voice mic">
+              <rect x="0" y="0" width="460" height="320" rx="18" fill="#FAF7F0" />
+              <rect x="28" y="244" width="404" height="22" rx="8" fill="#14452B" />
+              <!-- Cooking Pot -->
+              <rect x="64" y="156" width="128" height="88" rx="14" fill="#1E6B43" />
+              <rect x="54" y="148" width="148" height="14" rx="7" fill="#14452B" />
+              <rect x="44" y="172" width="20" height="12" rx="6" fill="#14452B" />
+              <rect x="192" y="172" width="20" height="12" rx="6" fill="#14452B" />
+              <!-- Steam -->
+              <path class="steam-line" d="M104 134 C96 116, 114 102, 106 84" stroke="#E04E10" stroke-width="4" stroke-linecap="round" fill="none" />
+              <path class="steam-line" d="M130 134 C122 114, 140 98, 132 78" stroke="#1E6B43" stroke-width="4" stroke-linecap="round" fill="none" />
+              <path class="steam-line" d="M156 134 C148 116, 166 102, 158 84" stroke="#E04E10" stroke-width="4" stroke-linecap="round" fill="none" />
+              <!-- Kitchen Forecast Card -->
+              <rect x="234" y="50" width="194" height="172" rx="16" fill="#FFFFFF" stroke="#14452B" stroke-opacity="0.18" stroke-width="2" />
+              <rect x="250" y="70" width="94" height="12" rx="6" fill="#14452B" />
+              <rect x="250" y="90" width="136" height="8" rx="4" fill="#455F50" fill-opacity="0.45" />
+              <!-- Mini Chart -->
+              <rect x="254" y="138" width="24" height="46" rx="4" fill="#E6F3EB" />
+              <rect x="284" y="148" width="24" height="36" rx="4" fill="#1E6B43" />
+              <rect x="314" y="144" width="24" height="40" rx="4" fill="#E04E10" />
+              <rect x="354" y="126" width="24" height="58" rx="4" fill="#E6F3EB" />
+              <rect x="384" y="136" width="24" height="48" rx="4" fill="#1E6B43" />
+              <!-- Orange Mic Badge -->
+              <circle cx="398" cy="78" r="16" fill="#E04E10" />
+              <rect x="395" y="70" width="6" height="11" rx="3" fill="#FFFFFF" />
+              <path d="M391 78 A7 7 0 0 0 405 78" stroke="#FFFFFF" stroke-width="2" fill="none" />
+              <circle cx="128" cy="200" r="24" fill="#FAF7F0" fill-opacity="0.2" />
+              <text x="128" y="205" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="13" font-weight="700">42 kg</text>
+              <text x="331" y="206" text-anchor="middle" fill="#14452B" font-family="Poppins, sans-serif" font-size="11" font-weight="700">Voice Plan Ready</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           2. PROBLEM SECTION (3 Stat Cards with Big Visual Icons)
+           ================================================================= -->
+      <section id="problem" data-section-name="The Kitchen Waste Problem">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-kicker">The problem</p>
+            <h2 class="section-title">Why kitchens waste food every day</h2>
+          </div>
+
+          <div class="grid-3">
+            <article class="card reveal">
+              <div class="big-icon-badge orange" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+                </svg>
+              </div>
+              <div class="stat-big tabular">1/3</div>
+              <h3>1/3 of food is wasted</h3>
+              <p>Big batch pots stay full while plates go half-eaten.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4M12 17h.01" />
+                </svg>
+              </div>
+              <div class="stat-big tabular">80%</div>
+              <h3>Cooks rely on guesswork</h3>
+              <p>Morning prep happens by memory, not real eating habits.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge orange" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="4" y="3" width="16" height="18" rx="2" />
+                  <path d="M8 9h8M8 13h4M8 17h5" />
+                </svg>
+              </div>
+              <div class="stat-big tabular">0</div>
+              <h3>No record of what is thrown away</h3>
+              <p>Leftovers are binned at closing with zero daily tracking.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3. FEATURES SECTION (4 Cards with Big Icons)
+           ================================================================= -->
+      <section id="features" data-section-name="Features" style="padding-top: 20px;">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-kicker">Features</p>
+            <h2 class="section-title">Simple tools built for busy kitchens</h2>
+          </div>
+
+          <div class="grid-4">
+            <article class="card reveal">
+              <div class="big-icon-badge" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M4 19h16M6 15l4-5 4 3 4-6" />
+                </svg>
+              </div>
+              <h3>Smart Production Planning</h3>
+              <p>Exact kg to cook tomorrow for every dish.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge orange" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 12a9 9 0 1 1-3-6.7" />
+                  <polyline points="21 3 21 9 15 9" />
+                </svg>
+              </div>
+              <h3>Waste Loop Tracking</h3>
+              <p>See cooked vs. eaten and daily rupee savings.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+                </svg>
+              </div>
+              <h3>Multilingual Voice Assistant</h3>
+              <p>Speak in English, हिन्दी, தமிழ், or తెలుగు.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge orange" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 8v4l3 2" />
+                </svg>
+              </div>
+              <h3>Transparent Forecasting</h3>
+              <p>Clear 3-day average + 5% safety buffer reason.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. LIVE DEMO SECTION (Table + Chart + Waste + Explainability)
+           ================================================================= -->
+      <section id="demo" class="demo-section" data-section-name="Live Kitchen Forecast Demo">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-kicker">Live Demo</p>
+            <h2 class="section-title">Tomorrow’s cooking plan & waste tracker</h2>
+            <p class="section-sub">
+              Say <strong>“I cooked 50 kg rice”</strong>, <strong>“20 kg rice was left”</strong>, or tap below.
+            </p>
+          </div>
+
+          <div class="demo-layout">
+            <!-- Left: Editable Dish Table with Visual Food Icons + Bar Chart -->
+            <div class="demo-panel reveal">
+              <div class="panel-header">
+                <div>
+                  <h3>Yesterday Cooked vs. Tomorrow Plan</h3>
+                  <p>Indian kitchen data (kg)</p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" id="resetDemoBtn" class="btn btn-ghost btn-sm">Reset</button>
+                  <button type="button" id="predictBtn" class="btn btn-primary btn-sm">Predict Tomorrow</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="demo-table">
+                  <thead>
+                    <tr>
+                      <th>Dish</th>
+                      <th class="num">2d Avg</th>
+                      <th class="num">Cooked (kg)</th>
+                      <th class="num">Eaten (kg)</th>
+                      <th class="num">Cook Tomorrow</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dishTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="chart-box">
+                <canvas id="forecastChart" aria-label="Cooked vs Eaten vs Recommended bar chart"></canvas>
+              </div>
+            </div>
+
+            <!-- Right: Waste Tracker + Explainability Box (with Read Aloud button) -->
+            <div style="display: grid; gap: 20px;">
+              <div class="demo-panel reveal">
+                <div class="panel-header" style="margin-bottom: 12px; padding-bottom: 12px;">
+                  <div>
+                    <h3>Waste & Money Saved</h3>
+                    <p>Daily totals if tomorrow’s plan is followed</p>
+                  </div>
+                  <button type="button" id="speakWasteBtn" class="btn btn-ghost btn-sm" aria-label="Hear waste and savings aloud">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                    </svg>
+                    <span>Speak</span>
+                  </button>
+                </div>
+
+                <div class="waste-kpi-grid">
+                  <div class="waste-kpi orange">
+                    <div class="waste-kpi-label">Wasted Yesterday</div>
+                    <div class="waste-kpi-value tabular" id="totalWasteKg">0 kg</div>
+                  </div>
+                  <div class="waste-kpi">
+                    <div class="waste-kpi-label">Saved Tomorrow</div>
+                    <div class="waste-kpi-value tabular" id="totalSavedInr">₹0</div>
+                  </div>
+                </div>
+                <p id="wasteSummaryNote" style="margin: 0; font-size: 0.9rem; color: var(--ink-muted);"></p>
+              </div>
+
+              <div class="demo-panel reveal">
+                <div class="panel-header" style="margin-bottom: 12px; padding-bottom: 12px;">
+                  <div>
+                    <h3>Why Cook This Much?</h3>
+                    <p>3-day eaten average + 5% safety buffer</p>
+                  </div>
+                  <button type="button" id="speakExplainBtn" class="btn btn-primary btn-sm" aria-label="Read explanations aloud">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14" />
+                    </svg>
+                    <span>Read Aloud</span>
+                  </button>
+                </div>
+                <ul class="explain-list" id="explainList"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5. IMPACT SECTION (Animated Counters + Before/After Chart)
+           ================================================================= -->
+      <section id="impact" data-section-name="Kitchen Impact">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-kicker">Impact</p>
+            <h2 class="section-title">Real savings for every kitchen</h2>
+          </div>
+
+          <div class="impact-grid">
+            <div class="impact-counters">
+              <article class="card reveal">
+                <div class="impact-num orange tabular" data-counter="30" data-suffix="%">0%</div>
+                <h3>Up to 30% less waste</h3>
+                <p>Less leftover food thrown out every week.</p>
+              </article>
+
+              <article class="card reveal">
+                <div class="impact-num tabular" data-counter="84500" data-prefix="₹" data-indian="true">₹0</div>
+                <h3>Rupees saved per month</h3>
+                <p>For a 500-meal canteen or hostel kitchen.</p>
+              </article>
+
+              <article class="card reveal">
+                <div class="impact-num tabular" data-counter="1120" data-suffix=" kg" data-indian="true">0 kg</div>
+                <h3>CO₂ avoided monthly</h3>
+                <p>Cleaner planet from smarter batch sizes.</p>
+              </article>
+            </div>
+
+            <div class="demo-panel reveal">
+              <div class="panel-header">
+                <div>
+                  <h3>Before vs. After WasteWise AI</h3>
+                  <p>Weekly kitchen waste (kg)</p>
+                </div>
+              </div>
+              <div style="position: relative; height: 320px;">
+                <canvas id="impactChart" aria-label="Before and after weekly waste chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           6. HOW IT WORKS (4 Icon Steps)
+           ================================================================= -->
+      <section
+        id="how-it-works"
+        data-section-name="How It Works"
+        style="background: var(--cream-tint); border-top: 1px solid var(--border-line); border-bottom: 1px solid var(--border-line);"
+      >
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-kicker">How it works</p>
+            <h2 class="section-title">Four easy daily steps</h2>
+          </div>
+
+          <div class="grid-4">
+            <article class="card reveal">
+              <div class="big-icon-badge" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="4" y="10" width="16" height="9" rx="3" />
+                  <path d="M3 10h18M9 6c0-1 1-2 1-3M15 6c0-1 1-2 1-3" />
+                </svg>
+              </div>
+              <div class="step-num">01 · COOKED</div>
+              <h3>Log cooked</h3>
+              <p>Tell the mic how many kg you cooked.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge orange" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </div>
+              <div class="step-num">02 · EATEN</div>
+              <h3>Log eaten / left</h3>
+              <p>Say how many kg were left after meals.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 3v18M5 10l7-7 7 7M5 16h14" />
+                </svg>
+              </div>
+              <div class="step-num">03 · AI LEARNS</div>
+              <h3>AI learns</h3>
+              <p>Averages real eaten amounts + 5% buffer.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge orange" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+                </svg>
+              </div>
+              <div class="step-num">04 · PLAN BY VOICE</div>
+              <h3>Plan by voice</h3>
+              <p>Hear tomorrow’s exact plan in your language.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           7. WHO IT'S FOR SECTION (Restaurants, Hostels, Canteens, Caterers, Hotels)
+           ================================================================= -->
+      <section id="who-its-for" data-section-name="Who It Is For">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="section-kicker">Who it’s for</p>
+            <h2 class="section-title">Made for every bulk kitchen</h2>
+          </div>
+
+          <div class="audience-grid">
+            <article class="card reveal">
+              <div class="big-icon-badge" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 3v7a3 3 0 0 0 6 0V3M7 10v11M16 3v18M20 3c0 5-4 6-4 6" />
+                </svg>
+              </div>
+              <h3>Restaurants</h3>
+              <p>Match daily prep to real table orders.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge orange" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 10l9-7 9 7v10H3V10Z" />
+                  <path d="M9 20v-6h6v6" />
+                </svg>
+              </div>
+              <h3>Hostels</h3>
+              <p>Right-size student mess meals every day.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 10l10-5 10 5-10 5-10-5Z" />
+                  <path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5" />
+                </svg>
+              </div>
+              <h3>College Canteens</h3>
+              <p>Cut leftover trays on quiet campus days.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge orange" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="10" width="18" height="7" rx="2" />
+                  <path d="M7 10V7h10v3M6 17v2M18 17v2" />
+                </svg>
+              </div>
+              <h3>Caterers</h3>
+              <p>Calibrate buffet quantities across events.</p>
+            </article>
+
+            <article class="card reveal">
+              <div class="big-icon-badge" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="3" width="16" height="18" rx="2" />
+                  <path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4" />
+                </svg>
+              </div>
+              <h3>Hotels</h3>
+              <p>Shrink breakfast and banquet buffet waste.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         8. FOOTER WITH CALL TO ACTION
+         =================================================================== -->
+    <footer class="footer" id="contact" data-section-name="Contact and Get Started">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="reveal">
+            <p class="section-kicker" style="color: #ffb38e;">Get started</p>
+            <h2 style="margin: 0 0 12px; font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.15;">
+              Ready to cook smart and waste less?
+            </h2>
+            <p style="margin: 0 0 24px; color: rgba(255, 255, 255, 0.88); max-width: 460px;">
+              Predict Smart. Prepare Right. Waste Less. Tap the orange mic anytime or request a free kitchen pilot.
+            </p>
+            <button type="button" class="btn btn-primary" id="footerSpeakBtn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+              </svg>
+              <span>Talk to WasteWise Now</span>
+            </button>
+          </div>
+
+          <form class="contact-form reveal" id="contactForm">
+            <h3 style="margin: 0; color: var(--green-deep);">Request a Kitchen Pilot</h3>
+            <div class="form-field">
+              <label for="contactName">Your Name</label>
+              <input id="contactName" type="text" required placeholder="e.g. Suresh Kumar" />
+            </div>
+            <div class="form-field">
+              <label for="contactKitchen">Kitchen Name</label>
+              <input id="contactKitchen" type="text" required placeholder="e.g. City Hostel Mess" />
+            </div>
+            <div class="form-field">
+              <label for="contactPhone">Phone or Email</label>
+              <input id="contactPhone" type="text" required placeholder="e.g. +91 98765 43210" />
+            </div>
+            <button type="submit" class="btn btn-green">Send Request</button>
+            <div class="form-success" id="formSuccess" role="status">
+              Request sent! Our team will contact your kitchen soon.
+            </div>
+          </form>
+        </div>
+
+        <div class="footer-bottom">
+          <div><strong>WasteWise AI</strong> · Predict Smart. Prepare Right. Waste Less.</div>
+          <div>© 2026 WasteWise AI</div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ===================================================================
+         FLOATING VOICE ASSISTANT PANEL & FIXED BOTTOM-RIGHT 78px MIC
+         =================================================================== -->
+    <aside class="voice-dock" id="voiceDock" aria-live="polite" aria-label="Voice Assistant">
+      <div class="voice-dock-top">
+        <div class="voice-state-badge">
+          <div class="sound-waves" id="soundWaves" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span id="voiceStateText">Ready — Speak now</span>
+        </div>
+        <button type="button" class="voice-close-btn" id="voiceCloseBtn" aria-label="Close voice panel">✕</button>
+      </div>
+
+      <div class="voice-transcript-box">
+        <div class="voice-heard" id="voiceHeardText">Waiting for your voice...</div>
+        <div class="voice-reply" id="voiceReplyText">Touch the orange mic and speak in your language.</div>
+      </div>
+
+      <!-- Quick tap icon chips (also works for non-readers or if browser lacks SpeechRecognition) -->
+      <div class="voice-quick-row">
+        <button type="button" class="voice-chip-btn" data-quick-cmd="What should I cook tomorrow?">🍲 Cook tomorrow?</button>
+        <button type="button" class="voice-chip-btn" data-quick-cmd="How much food did I waste today?">🗑️ Waste today?</button>
+        <button type="button" class="voice-chip-btn" data-quick-cmd="How much money can I save?">💰 Money saved?</button>
+        <button type="button" class="voice-chip-btn" data-quick-cmd="Help">❓ Help</button>
+      </div>
+
+      <!-- Clear text-input fallback for browsers without Web Speech API -->
+      <form class="voice-fallback-form" id="voiceFallbackForm">
+        <input
+          type="text"
+          id="voiceFallbackInput"
+          class="voice-fallback-input"
+          placeholder="Or type here (e.g. I cooked 50 kg rice)..."
+          aria-label="Type a command for the assistant"
+        />
+        <button type="submit" class="btn btn-primary btn-sm" style="min-height: 48px;">Ask</button>
+      </form>
+    </aside>
+
+    <!-- FIXED BOTTOM-RIGHT PULSING ORANGE MIC BUTTON (Icon only, 78px) -->
+    <button
+      type="button"
+      class="big-mic-btn floating-mic-btn"
+      id="floatingMicBtn"
+      aria-label="Touch the mic and speak"
+      title="Touch the mic and speak"
+    >
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+      </svg>
+    </button>
+
+    <!-- ===================================================================
+         VANILLA JAVASCRIPT (Voice-First Assistant, Forecasting & Charts)
+         =================================================================== -->
+    <script>
+      (function () {
+        /* ---------------------------------------------------------------
+           1. DISH DATA WITH VISUAL FOOD SVG PICTURES (Easy to edit)
+           --------------------------------------------------------------- */
+        const FOOD_SVGS = {
+          rice: `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#E6F3EB"/><path d="M8 19c0-5 4.5-8 10-8s10 3 10 8H8Z" fill="#FFFFFF" stroke="#14452B" stroke-width="1.6"/><path d="M7 19h22c-1 5.5-5 9-11 9s-10-3.5-11-9Z" fill="#14452B"/><circle cx="14" cy="15" r="1.2" fill="#14452B"/><circle cx="19" cy="14" r="1.2" fill="#14452B"/><circle cx="22" cy="16.5" r="1.2" fill="#14452B"/></svg>`,
+          dal: `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#FFF0E8"/><path d="M8 16h20c0 6.5-4.5 11-10 11S8 22.5 8 16Z" fill="#E04E10"/><ellipse cx="18" cy="16" rx="10" ry="3.5" fill="#F59E0B"/><circle cx="15" cy="16" r="1.2" fill="#FFFFFF"/><circle cx="21" cy="16.5" r="1.2" fill="#FFFFFF"/></svg>`,
+          sambar: `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#FFF0E8"/><path d="M8 16h20c0 6.5-4.5 11-10 11S8 22.5 8 16Z" fill="#14452B"/><ellipse cx="18" cy="16" rx="10" ry="3.4" fill="#D97706"/><circle cx="14.5" cy="16" r="1.6" fill="#16A34A"/><circle cx="21" cy="15.5" r="1.4" fill="#DC2626"/></svg>`,
+          chapati: `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#F2ECE0"/><ellipse cx="18" cy="21" rx="10.5" ry="5" fill="#D99B52" stroke="#925E22" stroke-width="1.4"/><ellipse cx="18" cy="16" rx="10.5" ry="5" fill="#E8B472" stroke="#925E22" stroke-width="1.4"/><circle cx="15" cy="15.5" r="1.1" fill="#925E22"/><circle cx="21" cy="17" r="1" fill="#925E22"/></svg>`,
+          curd: `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#E6F3EB"/><path d="M11 14h14l-1.5 12c-.2 1.5-2.3 2.5-5.5 2.5s-5.3-1-5.5-2.5L11 14Z" fill="#C26D3B"/><ellipse cx="18" cy="14" rx="7" ry="2.8" fill="#FFFFFF" stroke="#14452B" stroke-width="1.2"/></svg>`,
+          'veg-curry': `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#E6F3EB"/><path d="M8 16h20c0 6.5-4.5 11-10 11S8 22.5 8 16Z" fill="#1E6B43"/><ellipse cx="18" cy="16" rx="10" ry="3.4" fill="#EA580C"/><circle cx="15" cy="15.8" r="2" fill="#22C55E"/><circle cx="20.5" cy="16.2" r="1.8" fill="#FACC15"/></svg>`
+        };
+
+        const DEFAULT_DISHES = [
+          {
+            id: 'rice',
+            name: 'Rice',
+            priorEaten: [39, 41],
+            cooked: 48,
+            eaten: 40,
+            pricePerKg: 95,
+            aliases: ['rice', 'chawal', 'chaawal', 'bhaat', 'चावल', 'சாதம்', 'அரிசி', 'అన్నం', 'బియ్యం']
+          },
+          {
+            id: 'dal',
+            name: 'Dal',
+            priorEaten: [33, 35],
+            cooked: 40,
+            eaten: 34,
+            pricePerKg: 145,
+            aliases: ['dal', 'daal', 'dhal', 'दाल', 'பருப்பு', 'పప్పు']
+          },
+          {
+            id: 'sambar',
+            name: 'Sambar',
+            priorEaten: [28, 30],
+            cooked: 36,
+            eaten: 29,
+            pricePerKg: 130,
+            aliases: ['sambar', 'sambhar', 'सांभर', 'சாம்பார்', 'సాంబార్']
+          },
+          {
+            id: 'chapati',
+            name: 'Chapati',
+            priorEaten: [23, 25],
+            cooked: 30,
+            eaten: 24,
+            pricePerKg: 115,
+            aliases: ['chapati', 'chappati', 'roti', 'चपाती', 'रोटी', 'சப்பாத்தி', 'చపాతీ', 'రొట్టె']
+          },
+          {
+            id: 'curd',
+            name: 'Curd',
+            priorEaten: [17, 19],
+            cooked: 22,
+            eaten: 18,
+            pricePerKg: 110,
+            aliases: ['curd', 'yogurt', 'yoghurt', 'dahi', 'दही', 'தயிர்', 'పెరుగు']
+          },
+          {
+            id: 'veg-curry',
+            name: 'Vegetable Curry',
+            priorEaten: [25, 27],
+            cooked: 32,
+            eaten: 26,
+            pricePerKg: 175,
+            aliases: ['vegetable', 'vegetables', 'curry', 'veg', 'sabzi', 'sabji', 'सब्जी', 'सब्ज़ी', 'காய்கறி', 'கூட்டு', 'కూర', 'కూరగాయల']
+          }
+        ];
+
+        let dishes = DEFAULT_DISHES.map((d) => ({ ...d, priorEaten: [...d.priorEaten], aliases: [...d.aliases] }));
+        let forecastChart = null;
+        let impactChart = null;
+
+        /* ---------------------------------------------------------------
+           2. MULTILINGUAL PHRASES & DISH TRANSLATIONS (en-IN, hi-IN, ta-IN, te-IN)
+           --------------------------------------------------------------- */
+        const LANG_INFO = {
+          'en-IN': {
+            nativeName: 'English',
+            touchMicPrompt: 'Touch the mic and speak.',
+            askFirst: 'What do you want to know or do?',
+            listeningLabel: 'Listening...',
+            youAskedPrefix: 'You asked:',
+            followUp: 'Do you want anything else?',
+            notUnderstood: 'Sorry, please say that again. For example, say: What should I cook tomorrow?',
+            noSpeechApi: 'Voice microphone is not supported in this browser. Please type your command below or tap a quick button.',
+            helpText: 'You can say: What should I cook tomorrow? I cooked 50 kg rice. 20 kg rice was left. How much food did I waste today? Or, how much money can I save?',
+            dishNames: {
+              rice: 'Rice',
+              dal: 'Dal',
+              sambar: 'Sambar',
+              chapati: 'Chapati',
+              curd: 'Curd',
+              'veg-curry': 'Vegetable Curry'
+            }
+          },
+          'hi-IN': {
+            nativeName: 'हिन्दी',
+            touchMicPrompt: 'माइक दबाएं और बोलें।',
+            askFirst: 'आप क्या जानना या करना चाहते हैं?',
+            listeningLabel: 'सुन रहे हैं...',
+            youAskedPrefix: 'आपने पूछा:',
+            followUp: 'क्या आपको कुछ और चाहिए?',
+            notUnderstood: 'माफ कीजिए, कृपया फिर से बोलें। उदाहरण के लिए कहें: कल क्या पकाना है?',
+            noSpeechApi: 'इस ब्राउज़र में माइक उपलब्ध नहीं है। कृपया नीचे लिखें या बटन दबाएं।',
+            helpText: 'आप कह सकते हैं: कल क्या पकाना है? मैंने 50 किलो चावल बनाया। 20 किलो चावल बच गया। आज कितना खाना बर्बाद हुआ? या, कितने पैसे बच सकते हैं?',
+            dishNames: {
+              rice: 'चावल',
+              dal: 'दाल',
+              sambar: 'सांभर',
+              chapati: 'चपाती',
+              curd: 'दही',
+              'veg-curry': 'सब्ज़ी'
+            }
+          },
+          'ta-IN': {
+            nativeName: 'தமிழ்',
+            touchMicPrompt: 'மைக்கை தொட்டு பேசுங்கள்.',
+            askFirst: 'நீங்கள் என்ன தெரிந்து கொள்ள அல்லது செய்ய விரும்புகிறீர்கள்?',
+            listeningLabel: 'கேட்கிறது...',
+            youAskedPrefix: 'நீங்கள் கேட்டது:',
+            followUp: 'வேறு ஏதாவது வேண்டுமா?',
+            notUnderstood: 'மன்னிக்கவும், தயவு செய்து மீண்டும் சொல்லுங்கள். உதாரணமாக: நாளை என்ன சமைக்க வேண்டும்?',
+            noSpeechApi: 'இந்த உலாவியில் மைக் ஆதரவு இல்லை. கீழே தட்டச்சு செய்யவும் அல்லது பொத்தானை அழுத்தவும்.',
+            helpText: 'நீங்கள் சொல்லலாம்: நாளை என்ன சமைக்க வேண்டும்? நான் 50 கிலோ சாதம் சமைத்தேன். 20 கிலோ சாதம் மீதமானது. இன்று எவ்வளவு உணவு வீணானது? அல்லது, எவ்வளவு பணம் சேமிக்கலாம்?',
+            dishNames: {
+              rice: 'சாதம்',
+              dal: 'பருப்பு',
+              sambar: 'சாம்பார்',
+              chapati: 'சப்பாத்தி',
+              curd: 'தயிர்',
+              'veg-curry': 'காய்கறி கூட்டு'
+            }
+          },
+          'te-IN': {
+            nativeName: 'తెలుగు',
+            touchMicPrompt: 'మైక్ తాకి మాట్లాడండి.',
+            askFirst: 'మీరు ఏమి తెలుసుకోవాలి లేదా చేయాలి అనుకుంటున్నారు?',
+            listeningLabel: 'వింటోంది...',
+            youAskedPrefix: 'మీరు అడిగినది:',
+            followUp: 'మీకు ఇంకేమైనా కావాలా?',
+            notUnderstood: 'క్షమించండి, దయచేసి మళ్ళీ చెప్పండి. ఉదాహరణకు: రేపు ఏమి వండాలి?',
+            noSpeechApi: 'ఈ బ్రౌజర్‌లో మైక్ సపోర్ట్ లేదు. దయచేసి క్రింద టైప్ చేయండి లేదా బటన్ నొక్కండి.',
+            helpText: 'మీరు ఇలా అడగవచ్చు: రేపు ఏమి వండాలి? నేను 50 కిలోల అన్నం వండాను. 20 కిలోల అన్నం మిగిలింది. ఈరోజు ఎంత ఆహారం వృథా అయింది? లేదా, ఎంత డబ్బు ఆదా అవుతుంది?',
+            dishNames: {
+              rice: 'అన్నం',
+              dal: 'పప్పు',
+              sambar: 'సాంబార్',
+              chapati: 'చపాతీ',
+              curd: 'పెరుగు',
+              'veg-curry': 'కూరగాయల కూర'
+            }
+          }
+        };
+
+        let currentLang = 'en-IN';
+        let pendingConfirmation = null; // Stores { type: 'cooked' | 'left', dish, qty } when unsure
+        let currentSectionIndex = 0;
+        let isListening = false;
+        let activeRecognition = null;
+
+        const SECTION_IDS = ['hero', 'problem', 'features', 'demo', 'impact', 'how-it-works', 'who-its-for', 'contact'];
+
+        /* ---------------------------------------------------------------
+           3. NUMBER WORD PARSER (Digits + English, Hindi, Tamil, Telugu words)
+           --------------------------------------------------------------- */
+        const NUMBER_WORDS = {
+          half: 0.5, aadha: 0.5, आधा: 0.5, அரை: 0.5, అర: 0.5,
+          one: 1, ek: 1, एक: 1, ஒன்று: 1, ஒரு: 1, ఒకటి: 1,
+          two: 2, do: 2, दो: 2, இரண்டு: 2, రెండు: 2,
+          three: 3, teen: 3, तीन: 3, மூன்று: 3, మూడు: 3,
+          four: 4, char: 4, चार: 4, நான்கு: 4, నాలుగు: 4,
+          five: 5, paanch: 5, panch: 5, पांच: 5, ஐந்து: 5, ఐదు: 5,
+          six: 6, chhah: 6, छह: 6, ஆறு: 6, ఆరు: 6,
+          seven: 7, saat: 7, सात: 7, ஏழு: 7, ఏడు: 7,
+          eight: 8, aath: 8, आठ: 8, எட்டு: 8, ఎనిమిది: 8,
+          nine: 9, nau: 9, नौ: 9, ஒன்பது: 9, తొమ్మిది: 9,
+          ten: 10, das: 10, दस: 10, பத்து: 10, పది: 10,
+          twelve: 12, barah: 12, बारह: 12, பன்னிரண்டு: 12, పన్నెండు: 12,
+          fifteen: 15, pandrah: 15, पंद्रह: 15, பதினைந்து: 15, పదిహేను: 15,
+          twenty: 20, bees: 20, बीस: 20, இருபது: 20, ఇరవై: 20,
+          twentyfive: 25, pachees: 25, पच्चीस: 25, இருபத்தைந்து: 25, ఇరవైఐదు: 25,
+          thirty: 30, tees: 30, तीस: 30, முப்பது: 30, ముప్పై: 30,
+          thirtyfive: 35, paintees: 35, पैंतीस: 35,
+          forty: 40, chalees: 40, chalis: 40, चालीस: 40, நாற்பது: 40, నలభై: 40,
+          fortyfive: 45, paintalis: 45, पैंतालीस: 45,
+          fifty: 50, pachaas: 50, pachas: 50, पचास: 50, ஐம்பது: 50, యాభై: 50,
+          sixty: 60, saath: 60, साठ: 60, அறுபது: 60, అరవై: 60,
+          seventy: 70, sattar: 70, सत्तर: 70, எழுபது: 70, డెబ్బై: 70,
+          eighty: 80, assi: 80, अस्सी: 80, எண்பது: 80, ఎనభై: 80,
+          ninety: 90, nabbe: 90, नब्बे: 90, தொண்ணூறு: 90, తొంభై: 90,
+          hundred: 100, sau: 100, सौ: 100, நூறு: 100, వంద: 100
+        };
+
+        function extractQuantityKg(text) {
+          // 1. Try numeric digits first (supports decimals)
+          const digitMatch = text.match(/(\d+(?:\.\d+)?)/);
+          if (digitMatch) {
+            return { qty: parseFloat(digitMatch[1]), confident: true };
+          }
+          // 2. Try compound number words (e.g. "twenty five") or single number words
+          const lower = text.toLowerCase();
+          const compound = lower.match(/(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-]+(one|two|three|four|five|six|seven|eight|nine)/);
+          if (compound) {
+            return { qty: NUMBER_WORDS[compound[1]] + NUMBER_WORDS[compound[2]], confident: false };
+          }
+          const tokens = lower.split(/[\s,।.?!]+/);
+          for (const tok of tokens) {
+            if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, tok)) {
+              return { qty: NUMBER_WORDS[tok], confident: false };
+            }
+          }
+          return { qty: null, confident: false };
+        }
+
+        function findDishInText(text) {
+          const lower = text.toLowerCase();
+          for (const dish of dishes) {
+            for (const alias of dish.aliases) {
+              if (lower.includes(alias)) return dish;
+            }
+          }
+          return null;
+        }
+
+        /* ---------------------------------------------------------------
+           4. FORECAST MATH & TOTALS
+           --------------------------------------------------------------- */
+        function computeRecommendation(dish) {
+          const history3d = [...dish.priorEaten, dish.eaten];
+          const avgEaten = history3d.reduce((sum, val) => sum + val, 0) / history3d.length;
+          const recommended = Math.round(avgEaten * 1.05 * 10) / 10;
+          return {
+            avgEaten: Math.round(avgEaten * 10) / 10,
+            recommended
+          };
+        }
+
+        function computeTotals() {
+          let totalWasteKg = 0;
+          let totalSavedInr = 0;
+          let totalReducedKg = 0;
+
+          dishes.forEach((dish) => {
+            const { recommended } = computeRecommendation(dish);
+            const waste = Math.max(0, dish.cooked - dish.eaten);
+            const avoided = Math.max(0, dish.cooked - recommended);
+            totalWasteKg += waste;
+            totalReducedKg += avoided;
+            totalSavedInr += avoided * dish.pricePerKg;
+          });
+
+          return {
+            totalWasteKg: Math.round(totalWasteKg * 10) / 10,
+            totalReducedKg: Math.round(totalReducedKg * 10) / 10,
+            totalSavedInr: Math.round(totalSavedInr)
+          };
+        }
+
+        /* ---------------------------------------------------------------
+           5. RENDER UI (Hero Food Strip, Demo Table, Explainability, Charts)
+           --------------------------------------------------------------- */
+        const dishTableBody = document.getElementById('dishTableBody');
+        const explainList = document.getElementById('explainList');
+        const totalWasteKgEl = document.getElementById('totalWasteKg');
+        const totalSavedInrEl = document.getElementById('totalSavedInr');
+        const wasteSummaryNoteEl = document.getElementById('wasteSummaryNote');
+        const heroFoodStrip = document.getElementById('heroFoodStrip');
+
+        function renderHeroFoodStrip() {
+          const names = LANG_INFO[currentLang].dishNames;
+          heroFoodStrip.innerHTML = dishes
+            .map(
+              (d) => `
+              <button type="button" class="food-chip" data-dish-id="${d.id}" aria-label="Hear tomorrow quantity for ${names[d.id]}">
+                ${FOOD_SVGS[d.id]}
+                <span>${names[d.id]}</span>
+              </button>
+            `
+            )
+            .join('');
+
+          heroFoodStrip.querySelectorAll('.food-chip').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const dish = dishes.find((x) => x.id === btn.dataset.dishId);
+              if (!dish) return;
+              const { avgEaten, recommended } = computeRecommendation(dish);
+              const dName = LANG_INFO[currentLang].dishNames[dish.id];
+              const msg = formatDishExplainLine(dName, recommended, avgEaten);
+              openVoiceDock();
+              setTranscript(dName, msg);
+              speakWithFollowUp(msg);
+            });
+          });
+        }
+
+        function formatDishExplainLine(dName, recommended, avgEaten) {
+          if (currentLang === 'hi-IN') {
+            return `${dName}: कल ${recommended} किलो पकाएं क्योंकि पिछले 3 दिनों में औसतन ${avgEaten} किलो खाया गया, साथ में 5% सुरक्षा बफर।`;
+          }
+          if (currentLang === 'ta-IN') {
+            return `${dName}: நாளை ${recommended} கிலோ சமைக்கவும், ஏனெனில் கடந்த 3 நாட்களில் சராசரியாக ${avgEaten} கிலோ சாப்பிடப்பட்டது, 5% கூடுதல் இருப்புடன்.`;
+          }
+          if (currentLang === 'te-IN') {
+            return `${dName}: రేపు ${recommended} కిలోలు వండండి, ఎందుకంటే గత 3 రోజుల్లో సగటున ${avgEaten} కిలోలు తిన్నారు, 5% బఫర్‌తో.`;
+          }
+          return `${dName}: cook ${recommended} kg because the last 3 days averaged ${avgEaten} kg eaten, plus 5% buffer.`;
+        }
+
+        function renderDemo(rebuildInputs = true) {
+          if (rebuildInputs) {
+            dishTableBody.innerHTML = dishes
+              .map((dish, idx) => {
+                const priorAvg = (dish.priorEaten.reduce((a, b) => a + b, 0) / dish.priorEaten.length).toFixed(1);
+                const { recommended } = computeRecommendation(dish);
+                return `
+                  <tr>
+                    <td>
+                      <div class="dish-cell">
+                        ${FOOD_SVGS[dish.id]}
+                        <span>${dish.name}</span>
+                      </div>
+                    </td>
+                    <td class="num mono">${priorAvg}</td>
+                    <td class="num">
+                      <input type="number" min="0" max="500" step="0.5" class="qty-input" data-idx="${idx}" data-field="cooked" value="${dish.cooked}" aria-label="${dish.name} cooked in kg" />
+                    </td>
+                    <td class="num">
+                      <input type="number" min="0" max="500" step="0.5" class="qty-input" data-idx="${idx}" data-field="eaten" value="${dish.eaten}" aria-label="${dish.name} eaten in kg" />
+                    </td>
+                    <td class="num rec-value" id="rec-${dish.id}">${recommended} kg</td>
+                  </tr>
+                `;
+              })
+              .join('');
+
+            dishTableBody.querySelectorAll('.qty-input').forEach((input) => {
+              input.addEventListener('input', (e) => {
+                const idx = Number(e.target.dataset.idx);
+                const field = e.target.dataset.field;
+                dishes[idx][field] = Math.max(0, Number(e.target.value) || 0);
+              });
+            });
+          } else {
+            dishes.forEach((dish) => {
+              const { recommended } = computeRecommendation(dish);
+              const recCell = document.getElementById(`rec-${dish.id}`);
+              if (recCell) recCell.textContent = `${recommended} kg`;
+              const cookedInput = dishTableBody.querySelector(`input[data-idx="${dishes.indexOf(dish)}"][data-field="cooked"]`);
+              const eatenInput = dishTableBody.querySelector(`input[data-idx="${dishes.indexOf(dish)}"][data-field="eaten"]`);
+              if (cookedInput) cookedInput.value = dish.cooked;
+              if (eatenInput) eatenInput.value = dish.eaten;
+            });
+          }
+
+          // Render plain-English explanations with dish pictures
+          explainList.innerHTML = dishes
+            .map((dish) => {
+              const { avgEaten, recommended } = computeRecommendation(dish);
+              return `
+                <li class="explain-item">
+                  ${FOOD_SVGS[dish.id]}
+                  <div><strong>${dish.name}:</strong> cook <strong>${recommended} kg</strong> because the last 3 days averaged ${avgEaten} kg eaten, plus 5% buffer.</div>
+                </li>
+              `;
+            })
+            .join('');
+
+          const totals = computeTotals();
+          totalWasteKgEl.textContent = `${totals.totalWasteKg.toFixed(1)} kg`;
+          totalSavedInrEl.textContent = `₹${totals.totalSavedInr.toLocaleString('en-IN')}`;
+          wasteSummaryNoteEl.textContent = `Following tomorrow’s plan cuts ${totals.totalReducedKg.toFixed(1)} kg of waste and saves ₹${totals.totalSavedInr.toLocaleString('en-IN')} per day.`;
+
+          updateForecastChart();
+        }
+
+        function updateForecastChart() {
+          if (typeof window.Chart === 'undefined') return;
+          const ctx = document.getElementById('forecastChart').getContext('2d');
+          const labels = dishes.map((d) => d.name);
+          const cooked = dishes.map((d) => d.cooked);
+          const eaten = dishes.map((d) => d.eaten);
+          const rec = dishes.map((d) => computeRecommendation(d).recommended);
+
+          if (forecastChart) {
+            forecastChart.data.labels = labels;
+            forecastChart.data.datasets[0].data = cooked;
+            forecastChart.data.datasets[1].data = eaten;
+            forecastChart.data.datasets[2].data = rec;
+            forecastChart.update();
+            return;
+          }
+
+          forecastChart = new window.Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Cooked (kg)', data: cooked, backgroundColor: '#B8D4C2', borderRadius: 6 },
+                { label: 'Eaten (kg)', data: eaten, backgroundColor: '#14452B', borderRadius: 6 },
+                { label: 'Recommended (kg)', data: rec, backgroundColor: '#E04E10', borderRadius: 6 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 12 } } } },
+              scales: { y: { beginAtZero: true, title: { display: true, text: 'Kilograms (kg)' } } }
+            }
+          });
+        }
+
+        function initImpactChart() {
+          if (typeof window.Chart === 'undefined') return;
+          const ctx = document.getElementById('impactChart').getContext('2d');
+          impactChart = new window.Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+              datasets: [
+                { label: 'Before WasteWise (kg waste)', data: [152, 148, 155, 149], backgroundColor: '#D6CFC2', borderRadius: 6 },
+                { label: 'With WasteWise AI (kg waste)', data: [128, 110, 98, 92], backgroundColor: '#14452B', borderRadius: 6 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 12 } } } },
+              scales: { y: { beginAtZero: true, title: { display: true, text: 'Weekly Waste (kg)' } } }
+            }
+          });
+        }
+
+        /* ---------------------------------------------------------------
+           6. SPEECH SYNTHESIS & VOICE RECOGNITION ENGINE
+           --------------------------------------------------------------- */
+        const voiceDock = document.getElementById('voiceDock');
+        const soundWaves = document.getElementById('soundWaves');
+        const voiceStateText = document.getElementById('voiceStateText');
+        const voiceHeardText = document.getElementById('voiceHeardText');
+        const voiceReplyText = document.getElementById('voiceReplyText');
+        const headerMicBtn = document.getElementById('headerMicBtn');
+        const floatingMicBtn = document.getElementById('floatingMicBtn');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        function openVoiceDock() {
+          voiceDock.classList.add('open');
+        }
+
+        function closeVoiceDock() {
+          voiceDock.classList.remove('open');
+          stopListening();
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        function setListeningVisual(active) {
+          isListening = active;
+          headerMicBtn.classList.toggle('listening', active);
+          floatingMicBtn.classList.toggle('listening', active);
+          soundWaves.classList.toggle('active', active);
+          if (active) {
+            voiceStateText.textContent = LANG_INFO[currentLang].listeningLabel;
+          }
+        }
+
+        function setTranscript(heard, reply) {
+          const prefix = LANG_INFO[currentLang].youAskedPrefix;
+          voiceHeardText.textContent = heard ? `${prefix} “${heard}”` : '';
+          voiceReplyText.textContent = reply;
+        }
+
+        function speakText(text, onDone) {
+          if (!('speechSynthesis' in window)) {
+            if (onDone) onDone();
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = currentLang;
+          utterance.rate = 0.95;
+
+          let finished = false;
+          const finishOnce = () => {
+            if (finished) return;
+            finished = true;
+            soundWaves.classList.remove('active');
+            if (onDone) onDone();
+          };
+
+          utterance.onstart = () => soundWaves.classList.add('active');
+          utterance.onend = finishOnce;
+          utterance.onerror = finishOnce;
+
+          window.speechSynthesis.speak(utterance);
+          // Safety fallback in case a browser does not fire onend
+          setTimeout(finishOnce, Math.min(14000, Math.max(2200, text.length * 85)));
+        }
+
+        // After every answer, ask "Do you want anything else?" and keep mic ready
+        function speakWithFollowUp(answerText, autoRelisten = false) {
+          const followUp = LANG_INFO[currentLang].followUp;
+          voiceStateText.textContent = 'Speaking...';
+          speakText(`${answerText} ${followUp}`, () => {
+            voiceStateText.textContent = 'Ready — Tap mic or ask below';
+            if (autoRelisten && SpeechRecognition && voiceDock.classList.contains('open')) {
+              startRecognitionOnly();
+            }
+          });
+        }
+
+        function stopListening() {
+          if (activeRecognition) {
+            try {
+              activeRecognition.abort();
+            } catch (_) {
+              // ignore
+            }
+            activeRecognition = null;
+          }
+          setListeningVisual(false);
+        }
+
+        function startRecognitionOnly() {
+          if (!SpeechRecognition) {
+            setTranscript('', LANG_INFO[currentLang].noSpeechApi);
+            voiceStateText.textContent = 'Type or tap a button below';
+            return;
+          }
+
+          stopListening();
+          const recognition = new SpeechRecognition();
+          activeRecognition = recognition;
+          recognition.lang = currentLang;
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 1;
+
+          setListeningVisual(true);
+
+          recognition.onresult = (event) => {
+            setListeningVisual(false);
+            const result = event.results[0][0];
+            const transcript = result.transcript || '';
+            const confidence = typeof result.confidence === 'number' ? result.confidence : 1;
+            processVoiceCommand(transcript, confidence, true);
+          };
+
+          recognition.onerror = () => {
+            setListeningVisual(false);
+            voiceStateText.textContent = 'Tap mic to try again';
+          };
+
+          recognition.onend = () => {
+            setListeningVisual(false);
+          };
+
+          try {
+            recognition.start();
+          } catch (_) {
+            setListeningVisual(false);
+          }
+        }
+
+        // Main entry when user touches any mic button
+        function activateMicFlow() {
+          openVoiceDock();
+          stopListening();
+          pendingConfirmation = null;
+
+          const prompt = LANG_INFO[currentLang].askFirst;
+          setTranscript('', prompt);
+          voiceStateText.textContent = 'Speaking prompt...';
+
+          if (!SpeechRecognition) {
+            voiceReplyText.textContent = `${prompt} ${LANG_INFO[currentLang].noSpeechApi}`;
+            speakText(prompt);
+            return;
+          }
+
+          // Speak "What do you want to know or do?" first, then immediately listen
+          speakText(prompt, () => {
+            startRecognitionOnly();
+          });
+        }
+
+        /* ---------------------------------------------------------------
+           7. VOICE COMMAND INTERPRETER (All required intents + confirmations)
+           --------------------------------------------------------------- */
+        function buildCookTomorrowSpeech() {
+          const names = LANG_INFO[currentLang].dishNames;
+          const items = dishes.map((d) => {
+            const { recommended } = computeRecommendation(d);
+            const dName = names[d.id];
+            if (currentLang === 'hi-IN') return `${dName} ${recommended} किलो`;
+            if (currentLang === 'ta-IN') return `${dName} ${recommended} கிலோ`;
+            if (currentLang === 'te-IN') return `${dName} ${recommended} కిలోలు`;
+            return `${recommended} kg ${dName}`;
+          });
+
+          if (currentLang === 'hi-IN') return `कल की योजना: ${items.join(', ')} पकाएं।`;
+          if (currentLang === 'ta-IN') return `நாளைய சமையல் திட்டம்: ${items.join(', ')} சமைக்கவும்.`;
+          if (currentLang === 'te-IN') return `రేపటి ప్రణాళిక: ${items.join(', ')} వండండి.`;
+          return `Tomorrow's plan: cook ${items.join(', ')}.`;
+        }
+
+        function scrollToSectionById(sectionId) {
+          const idx = SECTION_IDS.indexOf(sectionId);
+          if (idx >= 0) currentSectionIndex = idx;
+          const el = document.getElementById(sectionId);
+          if (!el) return '';
+          el.scrollIntoView({ behavior: 'smooth' });
+          return el.getAttribute('data-section-name') || sectionId;
+        }
+
+        function applyLoggedAction(action) {
+          const names = LANG_INFO[currentLang].dishNames;
+          const dName = names[action.dish.id];
+
+          if (action.type === 'cooked') {
+            action.dish.cooked = action.qty;
+            if (action.dish.eaten > action.dish.cooked) {
+              action.dish.eaten = action.dish.cooked;
+            }
+            renderDemo(false);
+            if (currentLang === 'hi-IN') return `ठीक है, ${action.qty} किलो ${dName} पकाया गया दर्ज किया।`;
+            if (currentLang === 'ta-IN') return `சரி, ${action.qty} கிலோ ${dName} சமைத்ததாக பதிவு செய்யப்பட்டது.`;
+            if (currentLang === 'te-IN') return `సరే, ${action.qty} కిలోల ${dName} వండినట్లు నమోదు చేశాము.`;
+            return `Got it. Logged ${action.qty} kg of ${dName} cooked.`;
+          }
+
+          // action.type === 'left' -> update eaten = cooked - left (ensuring waste = left)
+          if (action.qty > action.dish.cooked) {
+            action.dish.cooked = action.qty;
+          }
+          action.dish.eaten = Math.max(0, Math.round((action.dish.cooked - action.qty) * 10) / 10);
+          renderDemo(false);
+          if (currentLang === 'hi-IN') return `ठीक है, ${action.qty} किलो ${dName} बचा हुआ दर्ज किया।`;
+          if (currentLang === 'ta-IN') return `சரி, ${action.qty} கிலோ ${dName} மீதமானதாக பதிவு செய்யப்பட்டது.`;
+          if (currentLang === 'te-IN') return `సరే, ${action.qty} కిలోల ${dName} మిగిలినట్లు నమోదు చేశాము.`;
+          return `Logged ${action.qty} kg of ${dName} left over.`;
+        }
+
+        function processVoiceCommand(rawText, confidence = 1, fromMic = false) {
+          const text = (rawText || '').trim();
+          const lower = text.toLowerCase();
+          const info = LANG_INFO[currentLang];
+
+          if (!text) {
+            setTranscript('', info.notUnderstood);
+            speakWithFollowUp(info.notUnderstood, fromMic);
+            return;
+          }
+
+          // Helper: repeat what user asked aloud, then respond
+          const respondAfterEcho = (reply, autoListen = fromMic) => {
+            setTranscript(text, reply);
+            const echo = `${info.youAskedPrefix} ${text}. ${reply}`;
+            speakWithFollowUp(echo, autoListen);
+          };
+
+          // 0. Check pending yes/no confirmation first ("Did you say 50 kg of rice? Say yes or no.")
+          if (pendingConfirmation) {
+            const yesWords = ['yes', 'yeah', 'yep', 'correct', 'ok', 'haan', 'han', 'हाँ', 'हां', 'ஆமாம்', 'ஆம்', 'అవును'];
+            const noWords = ['no', 'nope', 'wrong', 'nahi', 'nahin', 'नहीं', 'இல்லை', 'కాదు'];
+
+            if (yesWords.some((w) => lower.includes(w))) {
+              const action = pendingConfirmation;
+              pendingConfirmation = null;
+              const reply = applyLoggedAction(action);
+              scrollToSectionById('demo');
+              respondAfterEcho(reply);
+              return;
+            }
+            if (noWords.some((w) => lower.includes(w))) {
+              pendingConfirmation = null;
+              const retryMsg = info.notUnderstood;
+              respondAfterEcho(retryMsg);
+              return;
+            }
+            pendingConfirmation = null;
+          }
+
+          // 1. HELP / WHAT CAN I SAY
+          if (/(help|what can i say|commands|मदद|क्या कह|உதவி|என்ன பேச|సహాయం|ఏమి అడగాలి)/i.test(lower)) {
+            respondAfterEcho(info.helpText);
+            return;
+          }
+
+          // 2. LOG COOKED OR LEFT OVER FOOD (with quantity & dish detection)
+          const dish = findDishInText(lower);
+          const { qty, confident } = extractQuantityKg(lower);
+          const isLeftIntent = /(left|waste|wasted|remaining|throw|thrown|bach|bacha|बच|बचा|பின்|மீத|మిగిల)/i.test(lower);
+          const isCookedIntent = /(cooked|cook|made|prepared|banaya|banayi|बनाया|पकाया|சமைத்|வండా|వండిన)/i.test(lower);
+
+          if (qty !== null && dish && (isLeftIntent || isCookedIntent || !/tomorrow|कल|நாளை|రేపు/.test(lower))) {
+            const actionType = isLeftIntent ? 'left' : 'cooked';
+            // If speech confidence is low or ambiguous phrasing, ask Yes/No confirmation first
+            if (confidence < 0.65 || (!confident && !isLeftIntent && !isCookedIntent)) {
+              pendingConfirmation = { type: actionType, dish, qty };
+              const dName = info.dishNames[dish.id];
+              const confirmMsg =
+                currentLang === 'hi-IN'
+                  ? `क्या आपने ${qty} किलो ${dName} कहा? हाँ या नहीं बोलें।`
+                  : currentLang === 'ta-IN'
+                  ? `நீங்கள் ${qty} கிலோ ${dName} என்று சொன்னீர்களா? ஆமாம் அல்லது இல்லை என்று சொல்லுங்கள்.`
+                  : currentLang === 'te-IN'
+                  ? `మీరు ${qty} కిలోల ${dName} అని అన్నారా? అవును లేదా కాదు అని చెప్పండి.`
+                  : `Did you say ${qty} kg of ${dName}? Say yes or no.`;
+              setTranscript(text, confirmMsg);
+              speakText(confirmMsg, () => {
+                if (fromMic && SpeechRecognition) startRecognitionOnly();
+              });
+              return;
+            }
+
+            const reply = applyLoggedAction({ type: actionType, dish, qty });
+            scrollToSectionById('demo');
+            respondAfterEcho(reply);
+            return;
+          }
+
+          // 3. WHAT SHOULD I COOK TOMORROW? (scroll to demo & speak full dish-by-dish plan)
+          if (/(tomorrow|plan|predict|should i cook|kal|कल|क्या पका|நாளை|என்ன சமை|రేపు|ఏమి వండ)/i.test(lower)) {
+            renderDemo(false);
+            scrollToSectionById('demo');
+            const planSpeech = buildCookTomorrowSpeech();
+            respondAfterEcho(planSpeech);
+            return;
+          }
+
+          // 4. HOW MUCH FOOD DID I WASTE TODAY?
+          if (/(waste|wasted|throw|thrown|बर्बाद|பயன்படாத|வீண|వృథా)/i.test(lower)) {
+            const { totalWasteKg, totalSavedInr } = computeTotals();
+            const wasteMsg =
+              currentLang === 'hi-IN'
+                ? `आज कुल ${totalWasteKg} किलो खाना बर्बाद हुआ, जिसकी कीमत लगभग ${totalSavedInr} रुपये है।`
+                : currentLang === 'ta-IN'
+                ? `இன்று மொத்தம் ${totalWasteKg} கிலோ உணவு வீணானது, இதன் மதிப்பு ${totalSavedInr} ரூபாய்.`
+                : currentLang === 'te-IN'
+                ? `ఈరోజు మొత్తం ${totalWasteKg} కిలోల ఆహారం వృథా అయింది, దాని విలువ ${totalSavedInr} రూపాయలు.`
+                : `Today you wasted ${totalWasteKg} kg of food, worth ${totalSavedInr} rupees.`;
+            scrollToSectionById('demo');
+            respondAfterEcho(wasteMsg);
+            return;
+          }
+
+          // 5. HOW MUCH MONEY CAN I SAVE?
+          if (/(money|save|savings|rupee|rupees|paisa|पैसे|बचत|பணம்|சேமி|డబ్బు|ఆదా)/i.test(lower)) {
+            const { totalSavedInr } = computeTotals();
+            const monthly = totalSavedInr * 30;
+            const saveMsg =
+              currentLang === 'hi-IN'
+                ? `आप रोज़ लगभग ${totalSavedInr} रुपये और महीने में ${monthly} रुपये बचा सकते हैं।`
+                : currentLang === 'ta-IN'
+                ? `நீங்கள் தினமும் ${totalSavedInr} ரூபாயும், மாதத்திற்கு ${monthly} ரூபாயும் சேமிக்கலாம்.`
+                : currentLang === 'te-IN'
+                ? `మీరు రోజుకు ${totalSavedInr} రూపాయలు మరియు నెలకు ${monthly} రూపాయలు ఆదా చేయవచ్చు.`
+                : `You can save ${totalSavedInr} rupees per day, which is ${monthly} rupees every month.`;
+            scrollToSectionById('impact');
+            respondAfterEcho(saveMsg);
+            return;
+          }
+
+          // 6. WHY / EXPLAIN FORECAST
+          if (/(why|explain|reason|क्यों|காரணம்|ఎందుకు)/i.test(lower)) {
+            const names = info.dishNames;
+            const explainAll = dishes
+              .slice(0, 3)
+              .map((d) => {
+                const { avgEaten, recommended } = computeRecommendation(d);
+                return formatDishExplainLine(names[d.id], recommended, avgEaten);
+              })
+              .join(' ');
+            scrollToSectionById('demo');
+            respondAfterEcho(explainAll);
+            return;
+          }
+
+          // 7. SECTION NAVIGATION ("next section", "show the demo", "go back", etc.)
+          if (/(next|आगे|அடுத்த|తర్వాత)/i.test(lower)) {
+            const nextIdx = Math.min(SECTION_IDS.length - 1, currentSectionIndex + 1);
+            const name = scrollToSectionById(SECTION_IDS[nextIdx]);
+            respondAfterEcho(`Showing ${name}.`);
+            return;
+          }
+
+          if (/(back|previous|पिछले|वापस|பின்|వెనక్కి)/i.test(lower)) {
+            const prevIdx = Math.max(0, currentSectionIndex - 1);
+            const name = scrollToSectionById(SECTION_IDS[prevIdx]);
+            respondAfterEcho(`Going back to ${name}.`);
+            return;
+          }
+
+          if (/(demo|forecast|table|chart|डेमो|டெமோ|డెమో)/i.test(lower)) {
+            const name = scrollToSectionById('demo');
+            respondAfterEcho(`Here is the ${name}.`);
+            return;
+          }
+
+          if (/(feature|features|फ़ीचर)/i.test(lower)) {
+            const name = scrollToSectionById('features');
+            respondAfterEcho(`Showing ${name}.`);
+            return;
+          }
+
+          if (/(impact|result|results)/i.test(lower)) {
+            const name = scrollToSectionById('impact');
+            respondAfterEcho(`Showing ${name}.`);
+            return;
+          }
+
+          if (/(how it works|steps)/i.test(lower)) {
+            const name = scrollToSectionById('how-it-works');
+            respondAfterEcho(`Showing ${name}.`);
+            return;
+          }
+
+          if (/(home|top|start)/i.test(lower)) {
+            const name = scrollToSectionById('hero');
+            respondAfterEcho(`Back to ${name}.`);
+            return;
+          }
+
+          // Fallback: Didn't understand -> ask again + give one simple example
+          respondAfterEcho(info.notUnderstood);
+        }
+
+        /* ---------------------------------------------------------------
+           8. EVENT LISTENERS (Language Modal, Mic Buttons, Demo, Nav, Form)
+           --------------------------------------------------------------- */
+        const langModalBackdrop = document.getElementById('langModalBackdrop');
+        const currentLangLabel = document.getElementById('currentLangLabel');
+
+        document.querySelectorAll('.lang-big-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentLang = btn.dataset.lang;
+            currentLangLabel.textContent = LANG_INFO[currentLang].nativeName;
+            document.querySelectorAll('.lang-big-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            langModalBackdrop.classList.add('hidden');
+            renderHeroFoodStrip();
+
+            // Speak "Touch the mic and speak" aloud in the chosen language
+            const msg = LANG_INFO[currentLang].touchMicPrompt;
+            openVoiceDock();
+            setTranscript('', msg);
+            speakText(msg);
+          });
+        });
+
+        document.getElementById('openLangModalBtn').addEventListener('click', () => {
+          langModalBackdrop.classList.remove('hidden');
+        });
+
+        // Header mic, Floating bottom-right mic, Hero speak button, Footer speak button
+        headerMicBtn.addEventListener('click', activateMicFlow);
+        floatingMicBtn.addEventListener('click', activateMicFlow);
+        document.getElementById('heroSpeakBtn').addEventListener('click', activateMicFlow);
+        document.getElementById('footerSpeakBtn').addEventListener('click', activateMicFlow);
+        document.getElementById('voiceCloseBtn').addEventListener('click', closeVoiceDock);
+
+        // Quick-tap icon chips & fallback text form inside voice dock
+        document.querySelectorAll('.voice-chip-btn').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            processVoiceCommand(chip.dataset.quickCmd, 1, false);
+          });
+        });
+
+        const voiceFallbackForm = document.getElementById('voiceFallbackForm');
+        const voiceFallbackInput = document.getElementById('voiceFallbackInput');
+        voiceFallbackForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = voiceFallbackInput.value.trim();
+          if (!val) return;
+          processVoiceCommand(val, 1, false);
+          voiceFallbackInput.value = '';
+        });
+
+        // Demo controls & Read Aloud buttons
+        document.getElementById('predictBtn').addEventListener('click', () => renderDemo(false));
+        document.getElementById('resetDemoBtn').addEventListener('click', () => {
+          dishes = DEFAULT_DISHES.map((d) => ({ ...d, priorEaten: [...d.priorEaten], aliases: [...d.aliases] }));
+          renderDemo(true);
+        });
+        document.getElementById('speakWasteBtn').addEventListener('click', () => {
+          openVoiceDock();
+          processVoiceCommand('How much food did I waste today?', 1, false);
+        });
+        document.getElementById('speakExplainBtn').addEventListener('click', () => {
+          openVoiceDock();
+          processVoiceCommand('Explain why', 1, false);
+        });
+
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileDrawer = document.getElementById('mobileDrawer');
+        mobileMenuBtn.addEventListener('click', () => {
+          const open = mobileDrawer.classList.toggle('open');
+          mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        });
+        mobileDrawer.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileDrawer.classList.remove('open');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+
+        // Contact form confirmation
+        const contactForm = document.getElementById('contactForm');
+        const formSuccess = document.getElementById('formSuccess');
+        contactForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          formSuccess.style.display = 'block';
+          contactForm.reset();
+        });
+
+        /* ---------------------------------------------------------------
+           9. SCROLL REVEAL & ANIMATED IMPACT COUNTERS
+           --------------------------------------------------------------- */
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const revealEls = document.querySelectorAll('.reveal');
+
+        if (prefersReduced || !('IntersectionObserver' in window)) {
+          revealEls.forEach((el) => el.classList.add('visible'));
+        } else {
+          const revealObs = new IntersectionObserver(
+            (entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('visible');
+                  obs.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.14 }
+          );
+          revealEls.forEach((el) => revealObs.observe(el));
+        }
+
+        function animateCounter(el) {
+          const target = Number(el.dataset.counter) || 0;
+          const prefix = el.dataset.prefix || '';
+          const suffix = el.dataset.suffix || '';
+          const useIndian = el.dataset.indian === 'true';
+
+          if (prefersReduced) {
+            el.textContent = `${prefix}${useIndian ? target.toLocaleString('en-IN') : target}${suffix}`;
+            return;
+          }
+
+          const start = performance.now();
+          const duration = 1200;
+          function tick(now) {
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const val = Math.round(target * eased);
+            el.textContent = `${prefix}${useIndian ? val.toLocaleString('en-IN') : val}${suffix}`;
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }
+
+        const counterEls = document.querySelectorAll('[data-counter]');
+        if (prefersReduced || !('IntersectionObserver' in window)) {
+          counterEls.forEach(animateCounter);
+        } else {
+          const counterObs = new IntersectionObserver(
+            (entries, obs) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  animateCounter(entry.target);
+                  obs.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.3 }
+          );
+          counterEls.forEach((el) => counterObs.observe(el));
+        }
+
+        /* ---------------------------------------------------------------
+           10. INITIALIZE ON LOAD
+           --------------------------------------------------------------- */
+        renderHeroFoodStrip();
+        renderDemo(true);
+        initImpactChart();
+      })();
+    </script>
+  </body>
+</html>
